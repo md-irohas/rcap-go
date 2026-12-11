@@ -1,0 +1,39 @@
+// File: https://github.com/md-irohas/rcap-go/blob/main/.devcontainer/devcontainer.example.json
+// Description: Minimal DevContainer configuration (example).
+//
+// Usage:
+//   cp -vi .devcontainer/devcontainer.example.json .devcontainer/devcontainer.json
+//   and then run "Dev Containers: Rebuild and Reopen in Container" in VSCode.
+//   (.devcontainer/devcontainer.json is ignored by git, so feel free to customize it.)
+
+// Format details: https://aka.ms/devcontainer.json
+{
+	"name": "rcap-go",
+
+	// Go toolchain is pre-installed in this image.
+	"image": "mcr.microsoft.com/devcontainers/go:1",
+
+	"containerEnv": {
+		"LANG": "C.UTF-8",
+		"LC_ALL": "C.UTF-8"
+	},
+
+	// Commands to run when the container is created
+	// - onCreateCommand => environment setup that does not depend on the repository contents
+	// - postCreateCommand => setup that depends on the repository contents
+	"onCreateCommand": {
+		// libpcap-dev is required to build gopacket (cgo).
+		"install-apt-packages": "sudo apt update && sudo apt install -y libpcap-dev"
+	},
+	"postCreateCommand": {
+		"download-go-modules": "go mod download"
+	},
+
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"golang.go"
+			]
+		}
+	}
+}

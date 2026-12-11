@@ -4,3 +4,7 @@
 /cover*
 /rcap-go
 /rcap.toml
+
+# devcontainer (personal)
+/.devcontainer/devcontainer.json
+/.devcontainer/devcontainer-lock.json
