@@ -3,18 +3,18 @@
 ![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg)
 ![Test](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml/badge.svg)
 
-The `rcap` is a simple packet capturing utility written in Go.
+`rcap` is a simple packet capture utility written in Go.
 
-I just want a utility to capture traffic for honeypot monitoring.
-But existing utilities such as tcpdump and tshark do not satisfy my needs, so I wrote the `rcap`.
+I wanted a utility to capture traffic for honeypot monitoring.
+Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rcap`.
 
-The `rcap` has the following functions.
+`rcap` provides the following features:
 
-* Dumping packets to files as PCAP format.
-* Rotating pcap files every specified interval with offset (even if no packets are captured).
-* Flexible filename format (timezone-aware).
-* Random sampling of packets.
-* Configuration file.
+* Dump packets to PCAP files.
+* Rotate PCAP files at a specified interval with an offset (even if no packets are captured).
+* Flexible, timezone-aware filename format.
+* Random packet sampling.
+* Configuration file support.
 * Logging.
 
 
@@ -22,7 +22,7 @@ The `rcap` has the following functions.
 
 ### Compiled Binaries
 
-Compiled binaries are available (only for Linux x86_64) at GitHub release page.
+Compiled binaries (Linux x86_64 only) are available on the GitHub releases page.
 
 See https://github.com/md-irohas/rcap-go/releases.
 
@@ -35,7 +35,7 @@ See https://github.com/md-irohas/rcap-go/releases.
 * libpcap-dev
 
 
-#### Complilation
+#### Compilation
 
 ```sh
 $ go build
@@ -81,23 +81,23 @@ Usage of ./rcap:
 
 ### Examples
 
-Example-1: Capture traffic of HTTP (80/tcp) on the interface 'en0' and files are rotated at every 00:00 (UTC).
+Example-1: Capture HTTP traffic (80/tcp) on the interface `en0`, rotating files every day at 00:00 (UTC).
 
 ```sh
 $ ./rcap -i en0 -w http-%Y%m%d.pcap -f "tcp and port 80" -T 86400
 ```
 
-Example-2: Capture the whole traffic on the interface 'en0' and files are rotated at every 09:00 (i.e., 00:00 (JST)).
-Plus, the filename of pcap files are filled with time (timezone "Asia/Tokyo").
+Example-2: Capture all traffic on the interface `en0`, rotating files every day at 09:00 (UTC), i.e., 00:00 (JST).
+Filenames are also formatted in the "Asia/Tokyo" timezone.
 
 ```sh
 $ ./rcap -i en0 -w traffic-%Y%m%d.pcap -T 86400 -utcoffset 9h -z Asia/Tokyo
 ```
 
-You can find your timezone string here:
+Valid timezone names are listed here:
 https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
-Example-3: Use configuration file.
+Example-3: Use a configuration file.
 
 ```sh
 # Copy and edit a configuration file.
@@ -114,13 +114,13 @@ $ ./rcap -c rcap.toml
 See [rcap.example.toml](rcap.example.toml).
 
 
-### Systemd
+### systemd
 
-[rcap.example.service](rcap.example.service) is a template unit file of systemd.
-Edit it and start/enable the service.
+[rcap.example.service](rcap.example.service) is a template systemd unit file.
+Edit it, then start and enable the service.
 
 ```sh
-# Copy systemd's unit file to systemd's directory.
+# Copy the unit file to the systemd directory.
 $ cp -vi rcap.example.service /etc/systemd/system/rcap.service
 
 # Edit the unit file.
@@ -130,7 +130,7 @@ $ vim /etc/systemd/system/rcap.service
 # Start the rcap service.
 $ systemctl start rcap
 
-# (Optional) Enable the rcap service at startup.
+# (Optional) Enable the rcap service at boot.
 $ systemctl enable rcap
 ```
 
