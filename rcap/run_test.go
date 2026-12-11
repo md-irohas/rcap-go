@@ -10,7 +10,7 @@ import (
 )
 
 func TestNewRunner(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	_, err := NewRunner(c)
 	if err != nil {
 		t.Errorf("nil is expected, but got '%v'.", err)
@@ -18,7 +18,7 @@ func TestNewRunner(t *testing.T) {
 }
 
 func TestRunnerReloadWithFailure(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	r, _ := NewRunner(c)
 
 	// empty config file
@@ -34,7 +34,7 @@ func TestRunnerReloadWithFailure(t *testing.T) {
 }
 
 func TestRunnerReload(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	r, _ := NewRunner(c)
 
 	// valid config
@@ -50,9 +50,11 @@ func TestRunnerReload(t *testing.T) {
 }
 
 func TestRunnerSetupReaderAndWriter(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(t.TempDir(), "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 
 	// NewReader fails.
@@ -68,8 +70,10 @@ func TestRunnerSetupReaderAndWriter(t *testing.T) {
 }
 
 func TestRunnerGetTimestamp(t *testing.T) {
-	c := makeConfig()
-	c.CheckAndFormat()
+	c := makeConfig(t)
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 
 	metadata := gopacket.CaptureInfo{
@@ -96,8 +100,10 @@ func TestRunnerGetTimestamp(t *testing.T) {
 }
 
 func TestRunnnerPrintSamplingResult(t *testing.T) {
-	c := makeConfig()
-	c.CheckAndFormat()
+	c := makeConfig(t)
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 
 	// numCapturePackets == 0
@@ -110,9 +116,11 @@ func TestRunnnerPrintSamplingResult(t *testing.T) {
 }
 
 func TestRunnerDoSamplingAll(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.Sampling = 1.0
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	r, _ := NewRunner(c)
 	r.numStatsPackets = 10
@@ -130,9 +138,11 @@ func TestRunnerDoSamplingAll(t *testing.T) {
 }
 
 func TestRunnerDoSampling10Percent(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.Sampling = 0.1
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	r, _ := NewRunner(c)
 	r.numStatsPackets = 10
@@ -144,16 +154,18 @@ func TestRunnerDoSampling10Percent(t *testing.T) {
 		}
 	}
 
-	if !(count < 30) {
+	if count >= 30 {
 		t.Errorf("The probability of doSample seems to be invalid: (%v > 30)", count)
 	}
 }
 
 func TestRunnerRunWithFailure(t *testing.T) {
 	tempDir := t.TempDir()
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 
 	// setupReaderAndWriter fails because of Device = 'any'.
@@ -164,9 +176,11 @@ func TestRunnerRunWithFailure(t *testing.T) {
 
 func TestRunnerRun(t *testing.T) {
 	tempDir := t.TempDir()
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 	r.reader, _ = openAndSetUpReader(c, "testdata/sample.pcap")
 
@@ -179,22 +193,28 @@ func TestRunnerRun(t *testing.T) {
 func TestRunnerClose(t *testing.T) {
 	// Setup reader and writer to be closed.
 	tempDir := t.TempDir()
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	r, _ := NewRunner(c)
 	r.reader, _ = openAndSetUpReader(c, "testdata/sample.pcap")
 	r.writer, _ = NewWriter(c, r.reader.LinkType())
-	r.writer.openWriter(0)
+	if err := r.writer.openWriter(0); err != nil {
+		t.Fatal(err)
+	}
 
 	r.Close()
 }
 
 func TestRun(t *testing.T) {
 	tempDir := t.TempDir()
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	if err := Run(c); err == nil {
 		t.Errorf("err is expected, but got 'nil'.")

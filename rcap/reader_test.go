@@ -22,7 +22,7 @@ func makeReader(t *testing.T) *Reader {
 }
 
 func TestNewReader(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 
 	// OpenLive function in NewReader requires root privilege,
 	// so the following call fails.
@@ -103,5 +103,7 @@ func TestReaderReadPacket(t *testing.T) {
 
 func TestReaderClose(t *testing.T) {
 	r := makeReader(t)
-	r.Close()
+	if err := r.Close(); err != nil {
+		t.Fatal(err)
+	}
 }

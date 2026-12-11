@@ -136,7 +136,13 @@ func (w *Writer) openWriter(ts int64) error {
 	// Make a new writer.
 	writer := pcapgo.NewWriter(file)
 	if isNewFile {
-		writer.WriteFileHeader(uint32(c.SnapLen), w.linkType)
+		if err := writer.WriteFileHeader(uint32(c.SnapLen), w.linkType); err != nil {
+			// This rarely fails because it only writes a small header to a file
+			// that has just been opened (e.g. disk full), so it is not tested.
+			// A file without a valid header is unusable, so do not keep it open.
+			_ = file.Close()
+			return err
+		}
 	}
 
 	w.numPackets = 0
@@ -175,7 +181,10 @@ func (w *Writer) Update(ts int64) error {
 	// Do rotate.
 	if w.shouldRotate(ts) {
 		log.Printf("capture %v packets.", w.numPackets)
-		w.Close()
+		// Keep capturing even if closing the old file fails.
+		if err := w.Close(); err != nil {
+			log.Printf("failed to close file: %v", err)
+		}
 		w.lastRotTime += c.Interval
 		w.PrintRotLog()
 		return w.openWriter(w.lastRotTime)

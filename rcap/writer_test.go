@@ -10,7 +10,7 @@ import (
 )
 
 func TestNewWriter(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	if _, err := NewWriter(c, layers.LinkTypeEthernet); err != nil {
 		t.Errorf("nil is expected, but got '%v'.", err)
 	}
@@ -213,7 +213,7 @@ func TestCalcFirstRotTimeWithOffset(t *testing.T) {
 }
 
 func TestWriterPrintRotLog(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	w := &Writer{config: c}
 	w.PrintRotLog()
 }
@@ -250,9 +250,11 @@ func TestMakeFileName(t *testing.T) {
 
 func TestWriterOpenWriter(t *testing.T) {
 	tempDir := t.TempDir()
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "a", "b", "traffic-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
 
 	// Success.
@@ -455,14 +457,18 @@ func TestWriterOpenWriter(t *testing.T) {
 func TestWriterUpdateWithIntervalZero(t *testing.T) {
 	tempDir := t.TempDir()
 
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
 	c.Rcap.Interval = 0
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
 	for ts := int64(86400); ts < 86410; ts++ {
-		w.Update(ts)
+		if err := w.Update(ts); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	files, _ := filepath.Glob(filepath.Join(tempDir, "*.pcap"))
@@ -474,14 +480,18 @@ func TestWriterUpdateWithIntervalZero(t *testing.T) {
 func TestWriterUpdateWithInterval60(t *testing.T) {
 	tempDir := t.TempDir()
 
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
 	c.Rcap.Interval = 60
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
 	for ts := int64(86399); ts < 86400+300; ts++ {
-		w.Update(ts)
+		if err := w.Update(ts); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	files, _ := filepath.Glob(filepath.Join(tempDir, "*.pcap"))
@@ -493,16 +503,20 @@ func TestWriterUpdateWithInterval60(t *testing.T) {
 func TestWriterUpdateWithInterval86400(t *testing.T) {
 	tempDir := t.TempDir()
 
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
 	c.Rcap.Interval = 86400
 	c.Rcap.UTCOffset, _ = time.ParseDuration("9h")
 	c.Rcap.Timezone = "Asia/Tokyo"
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
 	for ts := int64(86400); ts < 86400+86400+86400; ts += 3600 {
-		w.Update(ts)
+		if err := w.Update(ts); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	files, _ := filepath.Glob(filepath.Join(tempDir, "*.pcap"))
@@ -514,12 +528,16 @@ func TestWriterUpdateWithInterval86400(t *testing.T) {
 func TestWriterWritePacket(t *testing.T) {
 	tempDir := t.TempDir()
 
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
-	w.Update(86400)
+	if err := w.Update(86400); err != nil {
+		t.Fatal(err)
+	}
 
 	data := []byte("data")
 	metadata := gopacket.CaptureInfo{
@@ -540,11 +558,17 @@ func TestWriterWritePacket(t *testing.T) {
 func TestWriterClose(t *testing.T) {
 	tempDir := t.TempDir()
 
-	c := makeConfig()
+	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
-	c.CheckAndFormat()
+	if err := c.CheckAndFormat(); err != nil {
+		t.Fatal(err)
+	}
 
 	w, _ := NewWriter(c, layers.LinkTypeEthernet)
-	w.Update(86400)
-	w.Close()
+	if err := w.Update(86400); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
 }

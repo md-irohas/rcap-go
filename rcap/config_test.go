@@ -68,14 +68,18 @@ func TestPrintToLog(t *testing.T) {
 }
 
 // make config with default values.
-func makeConfig() *Config {
+func makeConfig(t *testing.T) *Config {
+	t.Helper()
+
 	config := &Config{Filename: ""}
-	toml.Unmarshal([]byte(`[rcap]`), config)
+	if err := toml.Unmarshal([]byte(`[rcap]`), config); err != nil {
+		t.Fatal(err)
+	}
 	return config
 }
 
 func TestConfigDefaultValues(t *testing.T) {
-	got := makeConfig()
+	got := makeConfig(t)
 
 	expected := &Config{
 		Filename: "",
@@ -106,7 +110,7 @@ func TestConfigDefaultValues(t *testing.T) {
 }
 
 func TestConfigCheckAndFormat(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 
 	if err := c.CheckAndFormat(); err != nil {
 		t.Errorf("The default values are expected to be valid, but invalid: %v", err)
@@ -119,7 +123,7 @@ func TestConfigCheckAndFormat(t *testing.T) {
 }
 
 func TestConfigCheckAndFormatWithFailure(t *testing.T) {
-	c := makeConfig()
+	c := makeConfig(t)
 	r := &c.Rcap
 
 	// invalid config
@@ -143,7 +147,7 @@ func TestConfigCheckAndFormatWithFailure(t *testing.T) {
 	// 	t.Logf("validation error: %#v", valErr)
 	// }
 
-	c = makeConfig()
+	c = makeConfig(t)
 	r = &c.Rcap
 
 	// invalid device and bpf

@@ -44,7 +44,7 @@ func NewRunner(c *Config) (*Runner, error) {
 
 func (r *Runner) Reload() error {
 	if r.config.Filename == "" {
-		err := errors.New("no config file is set.")
+		err := errors.New("no config file is set")
 		log.Printf("failed to reload config: %v", err)
 		return err
 	}
@@ -131,8 +131,9 @@ func (r *Runner) doSampling() bool {
 func (r *Runner) Run() error {
 	for !r.doExit {
 		if r.doReload {
-			// Continue even if reloading config fails.
-			r.Reload()
+			// Continue with the previous config even if reloading fails.
+			// The error is already logged in Reload.
+			_ = r.Reload()
 			r.doReload = false
 		}
 
@@ -173,12 +174,16 @@ func (r *Runner) Run() error {
 
 func (r *Runner) Close() {
 	if r.reader != nil {
-		r.reader.Close()
+		if err := r.reader.Close(); err != nil {
+			log.Printf("failed to close reader: %v", err)
+		}
 		r.reader = nil
 		log.Println("close reader.")
 	}
 	if r.writer != nil {
-		r.writer.Close()
+		if err := r.writer.Close(); err != nil {
+			log.Printf("failed to close writer: %v", err)
+		}
 		r.writer = nil
 		log.Println("close writer.")
 	}
