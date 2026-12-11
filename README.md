@@ -101,7 +101,7 @@ Example-3: Use configuration file.
 
 ```sh
 # Copy and edit a configuration file.
-$ cp -vi rcap.toml.orig rcap.toml
+$ cp -vi rcap.example.toml rcap.toml
 $ vim rcap.toml
 ... (edit) ...
 
@@ -111,17 +111,17 @@ $ ./rcap -c rcap.toml
 
 ### Configuration file
 
-See [rcap.toml.orig](rcap.toml.orig).
+See [rcap.example.toml](rcap.example.toml).
 
 
 ### Systemd
 
-[rcap.service.orig](rcap.service.orig) is a template unit file of systemd.
+[rcap.example.service](rcap.example.service) is a template unit file of systemd.
 Edit it and start/enable the service.
 
 ```sh
 # Copy systemd's unit file to systemd's directory.
-$ cp -vi rcap.service.orig /etc/systemd/system/rcap.service
+$ cp -vi rcap.example.service /etc/systemd/system/rcap.service
 
 # Edit the unit file.
 $ vim /etc/systemd/system/rcap.service
@@ -144,7 +144,7 @@ $ systemctl enable rcap
 
 ## License
 
-MIT License ([link](https://opensource.org/licenses/MIT)).
+MIT License ([LICENSE](LICENSE)).
 
 
 ## Contact
