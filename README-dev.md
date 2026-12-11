@@ -44,3 +44,15 @@ Workflows are defined in [.github/workflows/](.github/workflows/).
 - [test.yml](.github/workflows/test.yml): runs lint (golangci-lint) and tests on pushes and pull requests.
 - [release.yml](.github/workflows/release.yml): runs GoReleaser and creates a GitHub release when a tag matching `v*` is pushed.
 
+
+## Branches and releases
+
+- `develop`: the default branch for development. Small changes are committed directly.
+- `main`: the released state. Do not commit directly.
+- Work branches (e.g. `fix/<issue>-<summary>`): created from `develop` for larger changes, and merged back into `develop` with fast-forward, or with squash if the history is noisy.
+
+To release:
+
+1. Add an entry for the new version to [CHANGELOG.md](CHANGELOG.md) on `develop`.
+2. Merge `develop` into `main` with fast-forward (`git merge --ff-only develop`).
+3. Tag the release on `main` (e.g. `v0.2.2`) and push the tag. The [release.yml](.github/workflows/release.yml) workflow then creates the GitHub release.
