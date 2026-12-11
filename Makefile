@@ -1,0 +1,93 @@
+# File: https://github.com/md-irohas/rcap-go/blob/main/Makefile
+# Description: Makefile for development (local or DevContainer).
+
+
+# version to inject into the binary (git tag is the source of truth)
+VERSION := $(shell git describe --tags --always --dirty)
+LDFLAGS := -ldflags "-s -w -X main.Version=$(VERSION)"
+
+
+# do nothing.
+.PHONY: all
+all:
+
+
+# install (download) modules for app.
+# NOTE: libpcap-dev must be installed (e.g. apt install libpcap-dev). It is pre-installed in the devcontainer.
+.PHONY: install
+install:
+	go mod download
+
+
+# install (download) modules for dev.
+# NOTE: golangci-lint should be installed as a binary, not via go install. It is pre-installed in the devcontainer.
+# https://golangci-lint.run/docs/welcome/install/
+.PHONY: install-dev
+install-dev:
+	go mod download
+	@command -v golangci-lint > /dev/null || \
+		echo "golangci-lint is not installed. See https://golangci-lint.run/docs/welcome/install/"
+
+
+# build app.
+# NOTE: libpcap-dev is required (cgo).
+.PHONY: build
+build:
+	go build $(LDFLAGS) -o dist/rcap .
+
+
+# check formatter.
+.PHONY: format
+format:
+	golangci-lint fmt --diff
+
+
+# apply formatter.
+.PHONY: format-fix
+format-fix:
+	golangci-lint fmt
+
+
+# lint package.
+.PHONY: lint
+lint:
+	golangci-lint run
+
+
+# apply lint fixes.
+.PHONY: lint-fix
+lint-fix:
+	golangci-lint run --fix
+
+
+# check suspicious constructs with go vet.
+# NOTE: Go is statically typed; type checking is done by the compiler, not by vet.
+.PHONY: vet
+vet:
+	go vet ./...
+
+
+# run help.
+.PHONY: show-usage
+show-usage:
+	go run $(LDFLAGS) . -v > /dev/null 2>&1
+	go run $(LDFLAGS) . -h > /dev/null 2>&1
+
+
+# tidy go.mod and go.sum.
+.PHONY: tidy
+tidy:
+	go mod tidy
+
+
+# test package.
+.PHONY: test
+test:
+	go test -cover -coverprofile=coverage.out ./...
+	go tool cover -html=coverage.out -o coverage.html
+
+
+# clean build and coverage artifacts.
+.PHONY: clean
+clean:
+	rm -rf dist/ coverage.out coverage.html
