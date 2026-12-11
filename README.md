@@ -2,7 +2,6 @@
 
 ![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg)
 ![Build and Tests](https://github.com/md-irohas/rcap-go/actions/workflows/build.yml/badge.svg)
-[![codecov](https://codecov.io/gh/md-irohas/rcap-go/branch/master/graph/badge.svg?token=QMU3RTHEBE)](https://codecov.io/gh/md-irohas/rcap-go)
 
 The `rcap` is a simple packet capturing utility written in Go.
 
