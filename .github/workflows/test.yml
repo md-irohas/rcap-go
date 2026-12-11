@@ -1,0 +1,71 @@
+name: Test
+
+on:
+  push:
+    branches: [ '**' ]
+    paths:
+      - '.github/workflows/**'
+      - 'main.go'
+      - 'go.*'
+      - 'rcap/**'
+      - '.golangci.yml'
+  pull_request:
+    paths:
+      - '.github/workflows/**'
+      - 'main.go'
+      - 'go.*'
+      - 'rcap/**'
+      - '.golangci.yml'
+
+permissions:
+  contents: read
+
+# Cancel superseded runs of the same ref.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Install required packages
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libpcap-dev
+
+    - name: Run golangci-lint
+      uses: golangci/golangci-lint-action@v9
+      with:
+        version: v2
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Install required packages
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libpcap-dev
+
+    - name: Build
+      run: go build -v ./...
+
+    - name: Test
+      run: go test -v -race -covermode=atomic -coverprofile=coverage.out ./...
