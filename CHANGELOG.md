@@ -2,6 +2,12 @@
 
 ## v0.2
 
+### v0.2.1 / 2023-07-08
+
+- fix: a bug that version is not set when building
+- chore: print version number to log when it starts
+- docs: update a template of unit file for systemd and add comment
+
 ### v0.2.0 / 2023-07-05
 
 - refactor: refactor codes
