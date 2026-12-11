@@ -23,7 +23,7 @@
 	// - postCreateCommand => setup that depends on the repository contents
 	"onCreateCommand": {
 		// libpcap-dev is required to build gopacket (cgo).
-		"install-apt-packages": "sudo apt update && sudo apt install -y libpcap-dev"
+		"install-apt-packages": "sudo apt update && sudo apt install -y libpcap-dev tcpdump"
 	},
 	"postCreateCommand": {
 		"download-go-modules": "go mod download"
