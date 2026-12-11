@@ -1,0 +1,13 @@
+# File: https://github.com/md-irohas/rcap-go/blob/main/.golangci.yml
+# Description: golangci-lint (v2) configuration file.
+
+version: "2"
+
+linters:
+  # standard: errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
