@@ -2,6 +2,14 @@
 
 ## v0.2
 
+### v0.2.2 / 2026-12-11
+
+- fix: return an error when writing the PCAP file header fails
+- fix: log errors on closing the reader and writer, and on closing the file at rotation
+- chore: bump go directive to 1.26.0 and update dependencies
+- chore: add golangci-lint configuration, Makefile and lint job to CI
+- docs: add README-dev.md and polish README
+
 ### v0.2.1 / 2023-07-08
 
 - fix: a bug that version is not set when building
