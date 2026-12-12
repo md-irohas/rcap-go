@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
-	"github.com/google/gopacket/pcapgo"
-	"github.com/jehiah/go-strftime"
+	"github.com/gopacket/gopacket"
+	"github.com/gopacket/gopacket/layers"
+	"github.com/gopacket/gopacket/pcapgo"
+	"github.com/lestrrat-go/strftime"
 )
 
 // Writer writes packet data to files which are rotated every interval.
@@ -91,7 +91,12 @@ func (w *Writer) PrintRotLog() {
 // newFileName returns a filename of PCAP file based on the given timestamp.
 func makeFileName(format string, ts int64, loc *time.Location, doAppend bool) string {
 	locTime := time.Unix(ts, 0).In(loc)
-	filename := strftime.Format(format, locTime)
+	filename, err := strftime.Format(format, locTime)
+	if err != nil {
+		// Unreachable in practice because CheckAndFormat validates fileFmt.
+		log.Printf("failed to format file name: %v", err)
+		filename = format
+	}
 
 	if doAppend {
 		return filename
@@ -169,7 +174,7 @@ func (w *Writer) Update(ts int64) error {
 	if w.lastRotTime == 0 {
 		var rotTime int64
 		if c.UTCOffset != 0 {
-			rotTime = calcFirstRotTime(ts, c.Interval, c.UTCOffset)
+			rotTime = calcFirstRotTime(ts, c.Interval, time.Duration(c.UTCOffset))
 		} else {
 			rotTime = calcFirstRotTimeWithOffset(ts, c.Interval, c.Offset)
 		}

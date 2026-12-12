@@ -2,6 +2,13 @@
 
 ## v0.2
 
+### Unreleased
+
+- chore: replace github.com/google/gopacket with github.com/gopacket/gopacket
+- chore: replace github.com/pelletier/go-toml with github.com/pelletier/go-toml/v2
+- chore: replace github.com/jehiah/go-strftime with github.com/lestrrat-go/strftime
+- feat: reject unsupported strftime specifiers in fileFmt at startup (they were output as-is before)
+
 ### v0.2.2 / 2026-12-11
 
 - fix: return an error when writing the PCAP file header fails

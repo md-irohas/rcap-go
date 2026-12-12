@@ -18,6 +18,8 @@ bpfRules = "ip"
 
 # Filename format of pcap files [default: "dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap", type: string].
 # Formats of date and time (e.g. %Y, %m ...) will be filled (see man strftime).
+# Unsupported specifiers are rejected at startup.
+# See https://github.com/lestrrat-go/strftime
 fileFmt = "dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap"
 
 # Append packets to the existing file or not [default: true, type: boolean].

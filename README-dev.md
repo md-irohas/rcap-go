@@ -15,7 +15,7 @@ See [README.md](README.md) for usage.
 - CI/CD: GitHub Actions
 - Release: [GoReleaser](https://goreleaser.com/)
 
-[gopacket](https://github.com/google/gopacket) requires libpcap and cgo, so `libpcap-dev` and a C compiler are required to build and test the project.
+[gopacket](https://github.com/gopacket/gopacket) requires libpcap and cgo, so `libpcap-dev` and a C compiler are required to build and test the project.
 
 ```sh
 $ sudo apt install libpcap-dev

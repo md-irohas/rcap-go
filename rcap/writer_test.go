@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/gopacket"
-	"github.com/google/gopacket/layers"
+	"github.com/gopacket/gopacket"
+	"github.com/gopacket/gopacket/layers"
 )
 
 func TestNewWriter(t *testing.T) {
@@ -506,7 +506,7 @@ func TestWriterUpdateWithInterval86400(t *testing.T) {
 	c := makeConfig(t)
 	c.Rcap.FileFmt = filepath.Join(tempDir, "test-%Y%m%d-%H%M%S.pcap")
 	c.Rcap.Interval = 86400
-	c.Rcap.UTCOffset, _ = time.ParseDuration("9h")
+	c.Rcap.UTCOffset = Duration(9 * time.Hour)
 	c.Rcap.Timezone = "Asia/Tokyo"
 	if err := c.CheckAndFormat(); err != nil {
 		t.Fatal(err)

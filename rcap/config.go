@@ -7,10 +7,35 @@ import (
 	"time"
 
 	"github.com/go-playground/validator/v10"
-	"github.com/google/gopacket/layers"
-	"github.com/google/gopacket/pcap"
-	"github.com/pelletier/go-toml"
+	"github.com/gopacket/gopacket/layers"
+	"github.com/gopacket/gopacket/pcap"
+	"github.com/lestrrat-go/strftime"
+	"github.com/pelletier/go-toml/v2"
 )
+
+// Duration is a time.Duration that can be decoded from a TOML string such as
+// "9h". go-toml v2 does not decode strings into time.Duration by itself.
+type Duration time.Duration
+
+// String returns the same format as time.Duration (e.g. "9h0m0s").
+func (d Duration) String() string {
+	return time.Duration(d).String()
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (d *Duration) UnmarshalText(text []byte) error {
+	v, err := time.ParseDuration(string(text))
+	if err != nil {
+		return err
+	}
+	*d = Duration(v)
+	return nil
+}
+
+// Set implements flag.Value (String is implemented above).
+func (d *Duration) Set(s string) error {
+	return d.UnmarshalText([]byte(s))
+}
 
 // Config struct is a root section of rcap-go configuration.
 type Config struct {
@@ -25,24 +50,43 @@ type Config struct {
 // TODO: Add validator of Device and BpfRules.
 type RcapConfig struct {
 	// Params for libpcap.
-	Device   string `toml:"device" default:"any" validate:"required"`    // Device name.
-	SnapLen  uint   `toml:"snaplen" default:"65535" validate:"gte=0"`    // Snap length.
-	Promisc  bool   `toml:"promisc" default:"true"`                      // Promiscuous mode.
-	ToMs     uint   `toml:"toMs" default:"100" validate:"gte=1,lte=500"` // Timeout when no packets are captured.
-	BpfRules string `toml:"bpfRules" default:""`                         // BPF rules.
+	Device   string `toml:"device" validate:"required"`    // Device name.
+	SnapLen  uint   `toml:"snaplen" validate:"gte=0"`      // Snap length.
+	Promisc  bool   `toml:"promisc"`                       // Promiscuous mode.
+	ToMs     uint   `toml:"toMs" validate:"gte=1,lte=500"` // Timeout when no packets are captured.
+	BpfRules string `toml:"bpfRules"`                      // BPF rules.
 
 	// Params for this program.
-	FileFmt       string         `toml:"fileFmt" default:"dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap" validate:"filepath"` // Path to PCAP files.
-	FileAppend    bool           `toml:"fileAppend" default:"true"`                                                   // Append data if the file exists.
-	Timezone      string         `toml:"timezone" default:"UTC" validate:"timezone"`                                  // Timezone used for FileFmt.
+	FileFmt       string         `toml:"fileFmt" validate:"filepath"`  // Path to PCAP files.
+	FileAppend    bool           `toml:"fileAppend"`                   // Append data if the file exists.
+	Timezone      string         `toml:"timezone" validate:"timezone"` // Timezone used for FileFmt.
 	Location      *time.Location // Location data (i.e., Timezone)
-	Interval      int64          `toml:"interval" default:"60" validate:"gte=0"`        // Rotation interval (in second).
-	Offset        int64          `toml:"offset" default:"0" validate:"gte=0"`           // Deprecated: Rotation offset (in second).
-	UTCOffset     time.Duration  `toml:"utcOffset" default:"0"`                         // Rotation offset from UTC (in second).
-	Sampling      float64        `toml:"sampling" default:"1.0" validate:"gte=0,lte=1"` // Sampling rate.
+	Interval      int64          `toml:"interval" validate:"gte=0"`       // Rotation interval (in second).
+	Offset        int64          `toml:"offset" validate:"gte=0"`         // Deprecated: Rotation offset (in second).
+	UTCOffset     Duration       `toml:"utcOffset"`                       // Rotation offset from UTC (in second).
+	Sampling      float64        `toml:"sampling" validate:"gte=0,lte=1"` // Sampling rate.
 	SamplingMode  bool           // Sampling mode.
-	LogFile       string         `toml:"logFile" default:"" validate:"omitempty,filepath"` // Deprecated: Log file.
-	UseSystemTime bool           `toml:"useSystemTime" default:"false"`                    // Use system time or packet-captured time.
+	LogFile       string         `toml:"logFile" validate:"omitempty,filepath"` // Deprecated: Log file.
+	UseSystemTime bool           `toml:"useSystemTime"`                         // Use system time or packet-captured time.
+}
+
+// DefaultConfig returns a Config filled with default values.
+// go-toml v2 does not support the 'default' struct tag, so the values are set
+// here and then overwritten by the values in the config file.
+func DefaultConfig() *Config {
+	return &Config{
+		Rcap: RcapConfig{
+			Device:     "any",
+			SnapLen:    65535,
+			Promisc:    true,
+			ToMs:       100,
+			FileFmt:    "dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap",
+			FileAppend: true,
+			Timezone:   "UTC",
+			Interval:   60,
+			Sampling:   1.0,
+		},
+	}
 }
 
 func isValidDevice(name string) bool {
@@ -93,6 +137,11 @@ func (c *Config) CheckAndFormat() error {
 	if err := validate.Struct(c); err != nil {
 		return err
 	}
+	// lestrrat-go/strftime returns an error for unsupported specifiers, so
+	// reject them at startup instead of at the first file rotation.
+	if _, err := strftime.New(c.Rcap.FileFmt); err != nil {
+		return fmt.Errorf("invalid fileFmt: %w", err)
+	}
 	if err := CheckDeviceAndBpf(c.Rcap.Device, c.Rcap.BpfRules, c.Rcap.SnapLen); err != nil {
 		return err
 	}
@@ -136,7 +185,8 @@ func LoadConfig(filename string) (*Config, error) {
 		return nil, err
 	}
 
-	config := &Config{Filename: filename}
+	config := DefaultConfig()
+	config.Filename = filename
 	if err := toml.Unmarshal(str, config); err != nil {
 		return nil, err
 	}

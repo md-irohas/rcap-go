@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/google/go-cmp/cmp"
-	"github.com/pelletier/go-toml"
+	"github.com/pelletier/go-toml/v2"
 )
 
 func TestIsValidDevice(t *testing.T) {
@@ -71,7 +71,7 @@ func TestPrintToLog(t *testing.T) {
 func makeConfig(t *testing.T) *Config {
 	t.Helper()
 
-	config := &Config{Filename: ""}
+	config := DefaultConfig()
 	if err := toml.Unmarshal([]byte(`[rcap]`), config); err != nil {
 		t.Fatal(err)
 	}
@@ -147,6 +147,13 @@ func TestConfigCheckAndFormatWithFailure(t *testing.T) {
 	// 	t.Logf("validation error: %#v", valErr)
 	// }
 
+	// unsupported strftime specifier
+	c = makeConfig(t)
+	c.Rcap.FileFmt = "dump/%Y%m%d/traffic-%s.pcap"
+	if err := c.CheckAndFormat(); err == nil {
+		t.Error("err is expected for unsupported strftime specifier, but got nil.")
+	}
+
 	c = makeConfig(t)
 	r = &c.Rcap
 
@@ -175,7 +182,7 @@ func TestLoadConfigWithFailure(t *testing.T) {
 	}{
 		{"", "open : no such file or directory"},
 		{"file-not-found", "open file-not-found: no such file or directory"},
-		{"testdata/rcap-invalid-toml.toml", "(2, 1): parsing error: keys cannot contain { character"},
+		{"testdata/rcap-invalid-toml.toml", "toml: invalid character at start of key: U+007B '{'"},
 		{"testdata/rcap-invalid-config.toml", "invalid config values: Key: 'Config.Rcap.Offset' Error:Field validation for 'Offset' failed on the 'gte' tag"},
 	}
 

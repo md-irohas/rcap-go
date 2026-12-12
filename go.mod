@@ -5,9 +5,9 @@ go 1.26.0
 require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/google/go-cmp v0.7.0
-	github.com/google/gopacket v1.1.19
-	github.com/jehiah/go-strftime v0.0.0-20171201141054-1d33003b3869
-	github.com/pelletier/go-toml v1.9.5
+	github.com/gopacket/gopacket v1.8.1
+	github.com/lestrrat-go/strftime v1.2.3
+	github.com/pelletier/go-toml/v2 v2.4.3
 )
 
 require (

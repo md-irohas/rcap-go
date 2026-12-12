@@ -38,7 +38,7 @@ func main() {
 	flag.StringVar(&r.Timezone, "z", "UTC", "timezone used for output file.")
 	flag.Int64Var(&r.Interval, "T", 60, "rotation interval [sec]. to disable rotation, set 0.")
 	flag.Int64Var(&r.Offset, "offset", 0, "[deprecated] rotation interval offset [sec]. use -utcoffset instead.")
-	flag.DurationVar(&r.UTCOffset, "utcoffset", 0, "rotation interval offset from UTC. The negative value is also available. see https://pkg.go.dev/time#Duration for the format.")
+	flag.Var(&r.UTCOffset, "utcoffset", "rotation interval offset from UTC. The negative value is also available. see https://pkg.go.dev/time#Duration for the format.")
 	flag.Float64Var(&r.Sampling, "sampling", 1.0, "sampling rate (0.0 <= p <= 1.0).")
 	flag.StringVar(&r.LogFile, "L", "", "[deprecated] log file.")
 	flag.BoolVar(&r.UseSystemTime, "S", false, "use system time as a time source of rotation (default: use packet-captured time).")
