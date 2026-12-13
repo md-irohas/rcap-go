@@ -2,12 +2,13 @@
 
 ## v0.2
 
-### Unreleased
+### v0.2.3 / 2026-12-13
 
 - chore: replace github.com/google/gopacket with github.com/gopacket/gopacket
 - chore: replace github.com/pelletier/go-toml with github.com/pelletier/go-toml/v2
 - chore: replace github.com/jehiah/go-strftime with github.com/lestrrat-go/strftime
 - feat: reject unsupported strftime specifiers in fileFmt at startup (they were output as-is before)
+  - Note: a config file that contains unsupported specifiers in fileFmt, which worked in v0.2.2, now fails to start.
 
 ### v0.2.2 / 2026-12-11
 
