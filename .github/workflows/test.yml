@@ -5,6 +5,7 @@ on:
     branches: [ '**' ]
     paths:
       - '.github/workflows/**'
+      - 'Makefile'
       - 'main.go'
       - 'go.*'
       - 'rcap/**'
@@ -12,10 +13,15 @@ on:
   pull_request:
     paths:
       - '.github/workflows/**'
+      - 'Makefile'
       - 'main.go'
       - 'go.*'
       - 'rcap/**'
       - '.golangci.yml'
+  schedule:
+    # Sunday at 12:00 JST
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,16 +54,22 @@ jobs:
       with:
         version: v2.16
 
+    - name: Check formatting
+      run: make format
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        go-version: ['1.26.x', '1.27.x']
     steps:
     - uses: actions/checkout@v7
 
     - name: Set up Go
       uses: actions/setup-go@v7
       with:
-        go-version-file: go.mod
+        go-version: ${{ matrix.go-version }}
 
     - name: Install required packages
       run: |
@@ -66,6 +78,12 @@ jobs:
 
     - name: Build
       run: go build -v ./...
+
+    - name: Run go vet
+      run: make vet
+
+    - name: Check help and version flags
+      run: make show-usage
 
     - name: Test
       run: go test -v -race -covermode=atomic -coverprofile=coverage.out ./...

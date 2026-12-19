@@ -8,3 +8,16 @@
 # devcontainer (personal)
 /.devcontainer/devcontainer.json
 /.devcontainer/devcontainer-lock.json
+
+# Editors and macOS
+.vscode/
+.DS_Store
+*.swp
+
+# Merge and patch artifacts
+*.orig
+*.rej
+
+# Go workspace
+go.work
+go.work.sum
