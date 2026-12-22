@@ -23,7 +23,9 @@
 	// - postCreateCommand => setup that depends on the repository contents
 	"onCreateCommand": {
 		// libpcap-dev is required to build gopacket (cgo).
-		"install-apt-packages": "sudo apt update && sudo apt install -y libpcap-dev tcpdump"
+		"install-apt-packages": "sudo apt update && sudo apt install -y libpcap-dev tcpdump",
+		// NOTE: golangci-lint is installed as a binary. https://golangci-lint.run/docs/welcome/install/
+		"install-golangci-lint": "curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/HEAD/install.sh | sh -s -- -b $(go env GOPATH)/bin"
 	},
 	"postCreateCommand": {
 		"download-go-modules": "go mod download"
