@@ -18,6 +18,13 @@ builds:
     goarch:
       - amd64
 
+archives:
+  - formats: ["tar.gz"]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+
 changelog:
   groups:
     - title: "Features"

@@ -3,6 +3,7 @@ name: Bug report
 about: Report unexpected behavior in rcap
 title: ''
 labels: ['bug']
+assignees: 'md-irohas'
 ---
 
 **What happened?**
@@ -12,6 +13,9 @@ labels: ['bug']
 <!-- Include a minimal command or configuration. -->
 
 **Expected behavior**
+
+**Screenshots**
+<!-- Attach relevant screenshots after removing sensitive information. -->
 
 **Environment**
 - OS and architecture:

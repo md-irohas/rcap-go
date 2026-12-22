@@ -3,6 +3,7 @@ name: Feature request
 about: Suggest an improvement to rcap
 title: ''
 labels: ['enhancement']
+assignees: 'md-irohas'
 ---
 
 **Problem**

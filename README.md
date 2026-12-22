@@ -31,14 +31,17 @@ See https://github.com/md-irohas/rcap-go/releases.
 
 #### Requirements
 
-* Go compiler
-* libpcap-dev
+* Go 1.26 or later with cgo enabled
+* A C compiler
+* libpcap development headers (`libpcap-dev` on Debian and Ubuntu)
 
 
 #### Compilation
 
 ```sh
-$ go build
+$ git clone git@github.com:md-irohas/rcap-go.git
+$ cd rcap-go/
+$ make build
 ```
 
 
