@@ -70,8 +70,8 @@ vet:
 # run help.
 .PHONY: show-usage
 show-usage:
-	go run $(LDFLAGS) . -v > /dev/null 2>&1
-	go run $(LDFLAGS) . -h > /dev/null 2>&1
+	go run $(LDFLAGS) . -v > /dev/null
+	go run $(LDFLAGS) . -h > /dev/null
 
 
 # tidy go.mod and go.sum.
