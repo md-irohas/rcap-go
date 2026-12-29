@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -22,9 +23,9 @@ type Runner struct {
 	config             *Config
 	reader             *Reader
 	writer             *Writer
-	doExit             bool
-	doReload           bool
-	numStatsPackets    uint64 // num{Stats,Captured,Sampled}Packets are used to dump sampling results
+	doExit             atomic.Bool // set by the signal handling goroutine
+	doReload           atomic.Bool // set by the signal handling goroutine
+	numStatsPackets    uint64      // num{Stats,Captured,Sampled}Packets are used to dump sampling results
 	numCapturedPackets uint64
 	numSampledPackets  uint64
 }
@@ -32,8 +33,6 @@ type Runner struct {
 func NewRunner(c *Config) (*Runner, error) {
 	r := &Runner{
 		config:             c,
-		doExit:             false,
-		doReload:           false,
 		numStatsPackets:    SamplingDump,
 		numCapturedPackets: 0,
 		numSampledPackets:  0,
@@ -129,12 +128,12 @@ func (r *Runner) doSampling() bool {
 }
 
 func (r *Runner) Run() error {
-	for !r.doExit {
-		if r.doReload {
+	for !r.doExit.Load() {
+		// Clear the flag before reloading not to lose SIGHUP received meanwhile.
+		if r.doReload.Swap(false) {
 			// Continue with the previous config even if reloading fails.
 			// The error is already logged in Reload.
 			_ = r.Reload()
-			r.doReload = false
 		}
 
 		if err := r.setupReaderAndWriter(); err != nil {
@@ -205,9 +204,9 @@ func Run(config *Config) error {
 
 			switch s {
 			case syscall.SIGHUP:
-				r.doReload = true
+				r.doReload.Store(true)
 			case syscall.SIGINT, syscall.SIGTERM:
-				r.doExit = true
+				r.doExit.Store(true)
 			}
 		}
 	}()
