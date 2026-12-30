@@ -1,58 +1,65 @@
-# Development Guide
+# rcap-go (for Developers)
 
-See [README.md](README.md) for usage.
-
-
-## Dev tools
-
-- Language: Go 1.26 or later
-- Development environment: local or DevContainer (VS Code)
-- Package management: Go Modules (`go mod`)
-- Formatter: gofmt / goimports (run via `golangci-lint fmt`)
-- Linter: [golangci-lint](https://golangci-lint.run/) v2
-- Static analysis: `go vet`
-- Testing: `go test` (the standard `testing` package)
-- CI/CD: GitHub Actions
-- Release: [GoReleaser](https://goreleaser.com/)
-
-[gopacket](https://github.com/gopacket/gopacket) requires libpcap and cgo, so `libpcap-dev` and a C compiler are required to build and test the project.
-
-```sh
-$ sudo apt install libpcap-dev
-```
+This README is for rcap-go developers.
 
 
-### Makefile
+## Development tools and tasks
 
-Common development tasks (build, test, lint, format, etc.) are defined in the [Makefile](Makefile).
+- Use `go mod` for package management, `golangci-lint` (v2) for formatting and linting, `go vet` for static analysis, and `go test` for testing.
+- Follow the Go Doc Comments conventions. Start comments on exported symbols with the symbol name.
+- Use `make` to run tasks.
 
+Use the same [Makefile](Makefile) locally and in the DevContainer.
 
-### DevContainer
-
-[.devcontainer/devcontainer.example.json](.devcontainer/devcontainer.example.json) is a minimal DevContainer configuration.
-Copy it and run "Dev Containers: Rebuild and Reopen in Container" in VS Code.
+Building and testing require Go 1.26 or later, cgo, a C compiler and the libpcap development headers (`libpcap-dev` on Debian and Ubuntu).
+To use the DevContainer, copy the example configuration and run "Dev Containers: Rebuild and Reopen in Container" in VS Code.
 
 ```sh
 $ cp -vi .devcontainer/devcontainer.example.json .devcontainer/devcontainer.json
 ```
 
+Run the following tasks to check formatting, lint, run static analysis, and test.
 
-## CI/CD
+```sh
+$ make format
+$ make lint
+$ make vet
+$ make test
+```
 
-Workflows are defined in [.github/workflows/](.github/workflows/).
+Run the following tasks to apply formatting and automatic lint fixes.
 
-- [test.yml](.github/workflows/test.yml): runs lint (golangci-lint) and tests on pushes and pull requests.
-- [release.yml](.github/workflows/release.yml): runs GoReleaser and creates a GitHub release when a tag matching `v*` is pushed.
+```sh
+$ make format-fix
+$ make lint-fix
+```
+
+After adding or removing dependencies, use the following tasks to organize `go.mod` and `go.sum`.
+
+```sh
+# Update packages
+$ go get -u ./...
+# Update module files
+$ make tidy
+```
 
 
-## Branches and releases
+### End-to-end tests
 
-- `develop`: the default branch for development. Small changes are committed directly.
-- `main`: the released state. Do not commit directly.
-- Work branches (e.g. `fix/<issue>-<summary>`): created from `develop` for larger changes, and merged back into `develop` with fast-forward, or with squash if the history is noisy.
+The tests in [e2e_test.go](e2e_test.go) run the built binary against the loopback interface and verify the output pcap files.
+They are behind the `e2e` build tag, so `make test` does not run them.
 
-To release:
+```sh
+$ make test-e2e
+```
 
-1. Add an entry for the new version to [CHANGELOG.md](CHANGELOG.md) on `develop`.
-2. Merge `develop` into `main` with fast-forward (`git merge --ff-only develop`).
-3. Tag the release on `main` (e.g. `v0.2.2`) and push the tag. The [release.yml](.github/workflows/release.yml) workflow then creates the GitHub release.
+Live capture requires `CAP_NET_RAW`. The task uses `sudo` to grant it to `dist/rcap-e2e` only, and the tests run as a normal user.
+The binary keeps the capability until it is rebuilt or removed by `make clean`.
+
+On Linux systems which allow unprivileged user namespaces, the tests can also run without `sudo` in an isolated network namespace.
+
+```sh
+$ go mod download
+$ go build -race -o dist/rcap-e2e .
+$ unshare -rn sh -c 'ip link set lo up && RCAP_E2E_BIN=$PWD/dist/rcap-e2e go test -v -count=1 -tags e2e .'
+```

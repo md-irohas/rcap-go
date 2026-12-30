@@ -235,7 +235,7 @@ func TestMakeFileName(t *testing.T) {
 	}
 
 	for _, c := range cases {
-		if res := makeFileName(c.format, 0, loc, c.doAppend); res != c.filename {
+		if res := makeFileName(c.format, 0, loc, c.doAppend, OutputFormatPcap); res != c.filename {
 			t.Errorf("'%v' is expected, but got '%v'.", c.filename, res)
 		}
 	}
@@ -243,7 +243,7 @@ func TestMakeFileName(t *testing.T) {
 	// test location
 	loc, _ = time.LoadLocation("Asia/Tokyo")
 	expected := "19700101-090000.txt"
-	if res := makeFileName("%Y%m%d-%H%M%S.txt", 0, loc, false); res != expected {
+	if res := makeFileName("%Y%m%d-%H%M%S.txt", 0, loc, false, OutputFormatPcap); res != expected {
 		t.Errorf("'%v' is expected, but got '%v'.", expected, res)
 	}
 }

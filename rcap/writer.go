@@ -9,7 +9,6 @@ import (
 
 	"github.com/gopacket/gopacket"
 	"github.com/gopacket/gopacket/layers"
-	"github.com/gopacket/gopacket/pcapgo"
 	"github.com/lestrrat-go/strftime"
 )
 
@@ -17,7 +16,7 @@ import (
 type Writer struct {
 	config      *Config
 	file        *os.File
-	writer      *pcapgo.Writer
+	writer      packetWriter
 	linkType    layers.LinkType
 	lastRotTime int64
 	numPackets  uint
@@ -88,8 +87,8 @@ func (w *Writer) PrintRotLog() {
 	log.Printf("rotation time: last=%v, next=%v", currentTime, nextTime)
 }
 
-// newFileName returns a filename of PCAP file based on the given timestamp.
-func makeFileName(format string, ts int64, loc *time.Location, doAppend bool) string {
+// makeFileName returns a filename of a capture file based on the given timestamp.
+func makeFileName(format string, ts int64, loc *time.Location, doAppend bool, outputFormat string) string {
 	locTime := time.Unix(ts, 0).In(loc)
 	filename, err := strftime.Format(format, locTime)
 	if err != nil {
@@ -98,20 +97,18 @@ func makeFileName(format string, ts int64, loc *time.Location, doAppend bool) st
 		filename = format
 	}
 
-	if doAppend {
-		return filename
-	}
-
-	if !FileExists(filename) {
-		return filename
-	}
-
-	// If file exists, find alternative filename.
+	// Find a file which does not exist or, in append mode, has the same format.
 	extension := filepath.Ext(filename)
 	baseFilename := filename[:len(filename)-len(extension)]
 
 	for i := 1; FileExists(filename); i++ {
-		log.Println("file already exists: ", filename)
+		if !doAppend {
+			log.Println("file already exists: ", filename)
+		} else if canAppend(filename, outputFormat) {
+			break
+		} else {
+			log.Printf("cannot append %v packets to the file: %v", outputFormat, filename)
+		}
 		filename = baseFilename + "-" + strconv.Itoa(i) + extension
 	}
 
@@ -121,8 +118,8 @@ func makeFileName(format string, ts int64, loc *time.Location, doAppend bool) st
 func (w *Writer) openWriter(ts int64) error {
 	c := w.config.Rcap
 
-	fileName := makeFileName(c.FileFmt, ts, c.Location, c.FileAppend)
-	isNewFile := !FileExists(fileName)
+	fileName := makeFileName(c.FileFmt, ts, c.Location, c.FileAppend, c.OutputFormat)
+	isNewFile := !FileExists(fileName) || isEmptyFile(fileName)
 
 	// Make a directory for PCAP files.
 	dirName := filepath.Dir(fileName)
@@ -139,15 +136,13 @@ func (w *Writer) openWriter(ts int64) error {
 	log.Printf("dump packets into a file: %v (append: %v)", fileName, !isNewFile)
 
 	// Make a new writer.
-	writer := pcapgo.NewWriter(file)
-	if isNewFile {
-		if err := writer.WriteFileHeader(uint32(c.SnapLen), w.linkType); err != nil {
-			// This rarely fails because it only writes a small header to a file
-			// that has just been opened (e.g. disk full), so it is not tested.
-			// A file without a valid header is unusable, so do not keep it open.
-			_ = file.Close()
-			return err
-		}
+	writer, err := newPacketWriter(file, c.OutputFormat, uint32(c.SnapLen), w.linkType, isNewFile)
+	if err != nil {
+		// This rarely fails because it only writes a small header to a file
+		// that has just been opened (e.g. disk full), so it is not tested.
+		// A file without a valid header is unusable, so do not keep it open.
+		_ = file.Close()
+		return err
 	}
 
 	w.numPackets = 0

@@ -64,14 +64,14 @@ lint-fix:
 # NOTE: Go is statically typed; type checking is done by the compiler, not by vet.
 .PHONY: vet
 vet:
-	go vet ./...
+	go vet -tags e2e ./...
 
 
 # run help.
 .PHONY: show-usage
 show-usage:
-	go run $(LDFLAGS) . -v > /dev/null 2>&1
-	go run $(LDFLAGS) . -h > /dev/null 2>&1
+	go run $(LDFLAGS) . -v > /dev/null
+	go run $(LDFLAGS) . -h > /dev/null
 
 
 # tidy go.mod and go.sum.
@@ -85,6 +85,15 @@ tidy:
 test:
 	go test -cover -coverprofile=coverage.out ./...
 	go tool cover -html=coverage.out -o coverage.html
+
+
+# run end-to-end tests, which capture packets on the loopback interface.
+# NOTE: sudo is required to grant CAP_NET_RAW (for live capture) to the binary only.
+.PHONY: test-e2e
+test-e2e:
+	go build -race -o dist/rcap-e2e .
+	sudo setcap cap_net_raw+ep dist/rcap-e2e
+	RCAP_E2E_BIN=$(CURDIR)/dist/rcap-e2e go test -v -count=1 -tags e2e .
 
 
 # clean build and coverage artifacts.

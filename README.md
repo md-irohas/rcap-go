@@ -1,7 +1,7 @@
 # rcap-go
 
-![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg)
-![Test](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml/badge.svg)
+[![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg)](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml)
+[![Test](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml/badge.svg)](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml)
 
 `rcap` is a simple packet capture utility written in Go.
 
@@ -10,7 +10,7 @@ Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rca
 
 `rcap` provides the following features:
 
-* Dump packets to PCAP files.
+* Dump packets to PCAP or PCAPNG files.
 * Rotate PCAP files at a specified interval with an offset (even if no packets are captured).
 * Flexible, timezone-aware filename format.
 * Random packet sampling.
@@ -22,23 +22,31 @@ Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rca
 
 ### Compiled Binaries
 
-Compiled binaries (Linux x86_64 only) are available on the GitHub releases page.
+Compiled binaries for Linux (x86_64 and arm64) are available on the GitHub releases page.
+The arm64 binary is experimental: it is cross-compiled and has not been tested.
 
 See https://github.com/md-irohas/rcap-go/releases.
+
+The binaries require glibc 2.34 or later and `libpcap.so.0.8` (`libpcap0.8` on Debian and Ubuntu).
+They do not run as-is on RHEL-compatible distributions, which name the library `libpcap.so.1`.
+Build from source on those distributions. See [#12](https://github.com/md-irohas/rcap-go/issues/12).
 
 
 ### Manual Compilation
 
 #### Requirements
 
-* Go compiler
-* libpcap-dev
+* Go 1.26 or later with cgo enabled
+* A C compiler
+* libpcap development headers (`libpcap-dev` on Debian and Ubuntu)
 
 
 #### Compilation
 
 ```sh
-$ go build
+$ git clone git@github.com:md-irohas/rcap-go.git
+$ cd rcap-go/
+$ make build
 ```
 
 
@@ -47,6 +55,8 @@ $ go build
 ```sh
 $ ./rcap --help
 Usage of ./rcap:
+  -F string
+        file format of output file (pcap or pcapng). (default "pcap")
   -L string
         [deprecated] log file.
   -S    use system time as a time source of rotation (default: use packet-captured time).
@@ -73,7 +83,7 @@ Usage of ./rcap:
         rotation interval offset from UTC [sec]. The negative value is also available.
   -v    show version and exit.
   -w string
-        format of output file. (default "dump/%Y%m%d/traffic-%Y%m%d%H%M%S.pcap")
+        filename format of output file. (default "dump/%Y%m%d/traffic-%Y%m%d%H%M%S.pcap")
   -z string
         timezone used for output file. (default "UTC")
 ```
@@ -97,7 +107,14 @@ $ ./rcap -i en0 -w traffic-%Y%m%d.pcap -T 86400 -utcoffset 9h -z Asia/Tokyo
 Valid timezone names are listed here:
 https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
-Example-3: Use a configuration file.
+Example-3: Write PCAPNG files. Set the extension of the filename to `.pcapng`.
+The files do not record the capture environment (e.g., interface name, BPF rules and OS).
+
+```sh
+$ ./rcap -i en0 -F pcapng -w traffic-%Y%m%d%H%M%S.pcapng
+```
+
+Example-4: Use a configuration file.
 
 ```sh
 # Copy and edit a configuration file.
@@ -151,3 +168,8 @@ MIT License ([LICENSE](LICENSE)).
 
 mkt (E-mail: md.irohas at gmail.com)
 
+
+## Links
+
+- Repository: https://github.com/md-irohas/rcap-go
+- Issues: https://github.com/md-irohas/rcap-go/issues

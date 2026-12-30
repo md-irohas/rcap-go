@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v0.3
+
+### v0.3.0 / 2026-12-31
+
+- feat: support pcapng as an output format (`-F pcapng` or `outputFormat = "pcapng"`)
+  - Note: in append mode, rcap now appends only to a file in the output format. Otherwise, it writes to another file with a suffix.
+- feat: add experimental Linux arm64 binaries to GitHub releases
+- fix: write the file header when appending to an existing empty file
+- fix: avoid a data race on the exit and reload flags
+- docs: document the runtime requirements of released binaries and add contributor docs
+- test: add an end-to-end test that captures packets on the loopback interface
+- chore: add issue templates, dependabot and CI checks
+
 ## v0.2
 
 ### v0.2.3 / 2026-12-13
