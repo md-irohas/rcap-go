@@ -50,6 +50,6 @@ $ git push origin vX.Y.Z
 
 Pushing the tag triggers the GitHub Release workflow (release.yml).
 
-1. GoReleaser obtains the version from the tag and builds the binary for Linux amd64.
-1. GoReleaser uploads the archive to GitHub Releases.
+1. GoReleaser obtains the version from the tag and builds the binaries for Linux amd64 and arm64.
+1. GoReleaser uploads the archives to GitHub Releases.
 -->

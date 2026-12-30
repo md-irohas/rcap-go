@@ -4,13 +4,20 @@ on:
   push:
     tags:
       - v*
+  # Verify the release build before tagging. Nothing is published.
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - '.goreleaser.yml'
+      - 'go.*'
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # The apt sources added below depend on the Ubuntu release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v7
@@ -24,13 +31,65 @@ jobs:
 
     - name: Install required packages
       run: |
+        # arm64 packages are served by ports.ubuntu.com, not by the default mirrors.
+        sudo dpkg --add-architecture arm64
+        sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+        sudo tee /etc/apt/sources.list.d/ubuntu-arm64.sources <<EOF
+        Types: deb
+        URIs: http://ports.ubuntu.com/ubuntu-ports
+        Suites: noble noble-updates noble-security
+        Components: main universe
+        Architectures: arm64
+        Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+        EOF
         sudo apt-get update
-        sudo apt-get install -y libpcap-dev
+        sudo apt-get install -y gcc-aarch64-linux-gnu libpcap0.8-dev libpcap0.8-dev:arm64
 
     - name: Run GoReleaser
       uses: goreleaser/goreleaser-action@v7
       with:
         version: '~> v2'
-        args: release --clean
+        args: release --clean ${{ github.event_name == 'pull_request' && '--snapshot' || '' }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Upload archives
+      if: github.event_name == 'pull_request'
+      uses: actions/upload-artifact@v7
+      with:
+        name: archives
+        path: dist/*.tar.gz
+
+  # Run the cross-compiled binary on real arm64 hardware.
+  test-arm64:
+    if: github.event_name == 'pull_request'
+    needs: release
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Set up Go
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: go.mod
+
+    - name: Install required packages
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libpcap-dev
+
+    - name: Download archives
+      uses: actions/download-artifact@v8
+      with:
+        name: archives
+        path: dist
+
+    - name: Test
+      run: |
+        tar -xzf dist/*_linux_arm64.tar.gz -C dist rcap
+        dist/rcap -v
+        sudo setcap cap_net_raw+ep dist/rcap
+        RCAP_E2E_BIN="$PWD/dist/rcap" go test -v -count=1 -tags e2e .
