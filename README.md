@@ -22,9 +22,14 @@ Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rca
 
 ### Compiled Binaries
 
-Compiled binaries (Linux x86_64 only) are available on the GitHub releases page.
+Compiled binaries for Linux (x86_64 and arm64) are available on the GitHub releases page.
+The arm64 binary is experimental: it is cross-compiled and has not been tested.
 
 See https://github.com/md-irohas/rcap-go/releases.
+
+The binaries require glibc 2.34 or later and `libpcap.so.0.8` (`libpcap0.8` on Debian and Ubuntu).
+They do not run as-is on RHEL-compatible distributions, which name the library `libpcap.so.1`.
+Build from source on those distributions. See [#12](https://github.com/md-irohas/rcap-go/issues/12).
 
 
 ### Manual Compilation

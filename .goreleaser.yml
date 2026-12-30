@@ -13,10 +13,14 @@ builds:
       - -X main.Version={{.Version}}
     env:
       - CGO_ENABLED=1
+      # rcap links libpcap via cgo, so arm64 needs a C cross compiler.
+      - >-
+        {{- if eq .Arch "arm64" }}CC=aarch64-linux-gnu-gcc{{- end }}
     goos:
       - linux
     goarch:
       - amd64
+      - arm64
 
 archives:
   - formats: ["tar.gz"]
@@ -48,4 +52,6 @@ changelog:
 release:
   prerelease: auto
   footer: |
+    The arm64 binary is experimental: it is cross-compiled and has not been tested.
+
     {{ if .PreviousTag }}**Full Changelog**: https://github.com/md-irohas/rcap-go/compare/{{ .PreviousTag }}...{{ .Tag }}{{ end }}
