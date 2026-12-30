@@ -10,7 +10,7 @@ Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rca
 
 `rcap` provides the following features:
 
-* Dump packets to PCAP files.
+* Dump packets to PCAP or PCAPNG files.
 * Rotate PCAP files at a specified interval with an offset (even if no packets are captured).
 * Flexible, timezone-aware filename format.
 * Random packet sampling.
@@ -50,6 +50,8 @@ $ make build
 ```sh
 $ ./rcap --help
 Usage of ./rcap:
+  -F string
+        file format of output file (pcap or pcapng). (default "pcap")
   -L string
         [deprecated] log file.
   -S    use system time as a time source of rotation (default: use packet-captured time).
@@ -76,7 +78,7 @@ Usage of ./rcap:
         rotation interval offset from UTC [sec]. The negative value is also available.
   -v    show version and exit.
   -w string
-        format of output file. (default "dump/%Y%m%d/traffic-%Y%m%d%H%M%S.pcap")
+        filename format of output file. (default "dump/%Y%m%d/traffic-%Y%m%d%H%M%S.pcap")
   -z string
         timezone used for output file. (default "UTC")
 ```
@@ -100,7 +102,14 @@ $ ./rcap -i en0 -w traffic-%Y%m%d.pcap -T 86400 -utcoffset 9h -z Asia/Tokyo
 Valid timezone names are listed here:
 https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
 
-Example-3: Use a configuration file.
+Example-3: Write PCAPNG files. Set the extension of the filename to `.pcapng`.
+The files do not record the capture environment (e.g., interface name, BPF rules and OS).
+
+```sh
+$ ./rcap -i en0 -F pcapng -w traffic-%Y%m%d%H%M%S.pcapng
+```
+
+Example-4: Use a configuration file.
 
 ```sh
 # Copy and edit a configuration file.

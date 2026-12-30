@@ -34,7 +34,8 @@ const (
 
 	// timeFormat is the Go layout of the timestamp in fileFmt.
 	timeFormat = "20060102150405"
-	fileFmt    = "e2e-%Y%m%d%H%M%S.pcap"
+	// fileFmt has no extension, which is the output format of each test.
+	fileFmt = "e2e-%Y%m%d%H%M%S."
 )
 
 type process struct {
@@ -47,7 +48,7 @@ type process struct {
 
 // startRcap starts rcap on the loopback interface and waits until it starts
 // capturing packets.
-func startRcap(t *testing.T, dir string, bpfRules string) *process {
+func startRcap(t *testing.T, dir string, format string, bpfRules string) *process {
 	t.Helper()
 
 	bin := os.Getenv("RCAP_E2E_BIN")
@@ -56,7 +57,8 @@ func startRcap(t *testing.T, dir string, bpfRules string) *process {
 	}
 
 	// Rotation is disabled not to split packets into multiple files.
-	cmd := exec.Command(bin, "-i", "lo", "-p=false", "-T", "0", "-f", bpfRules, "-w", filepath.Join(dir, fileFmt))
+	cmd := exec.Command(bin, "-i", "lo", "-p=false", "-T", "0", "-f", bpfRules,
+		"-F", format, "-w", filepath.Join(dir, fileFmt+format))
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -142,6 +144,19 @@ func listenUDP(t *testing.T) *net.UDPConn {
 	return conn
 }
 
+// packetReader is implemented by the readers of both pcap and pcapng.
+type packetReader interface {
+	ReadPacketData() ([]byte, gopacket.CaptureInfo, error)
+	LinkType() layers.LinkType
+}
+
+func newPacketReader(file *os.File) (packetReader, error) {
+	if filepath.Ext(file.Name()) == ".pcapng" {
+		return pcapgo.NewNgReader(file, pcapgo.DefaultNgReaderOptions)
+	}
+	return pcapgo.NewReader(file)
+}
+
 // readPcap returns the link type and UDP payloads of the packets in the file.
 func readPcap(filename string) (layers.LinkType, []string, error) {
 	file, err := os.Open(filename)
@@ -150,7 +165,7 @@ func readPcap(filename string) (layers.LinkType, []string, error) {
 	}
 	defer func() { _ = file.Close() }()
 
-	reader, err := pcapgo.NewReader(file)
+	reader, err := newPacketReader(file)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -234,7 +249,7 @@ func checkFileName(t *testing.T, filename string, from, to time.Time) {
 	t.Helper()
 
 	name := filepath.Base(filename)
-	stamp := strings.TrimSuffix(strings.TrimPrefix(name, "e2e-"), ".pcap")
+	stamp := strings.TrimSuffix(strings.TrimPrefix(name, "e2e-"), filepath.Ext(name))
 
 	ts, err := time.Parse(timeFormat, stamp)
 	if err != nil {
@@ -245,7 +260,18 @@ func checkFileName(t *testing.T, filename string, from, to time.Time) {
 	}
 }
 
+// runFormats runs the test with each output format.
+func runFormats(t *testing.T, test func(t *testing.T, format string)) {
+	for _, format := range []string{"pcap", "pcapng"} {
+		t.Run(format, func(t *testing.T) { test(t, format) })
+	}
+}
+
 func TestCapture(t *testing.T) {
+	runFormats(t, testCapture)
+}
+
+func testCapture(t *testing.T, format string) {
 	const numPackets = 10
 
 	dir := t.TempDir()
@@ -253,7 +279,7 @@ func TestCapture(t *testing.T) {
 	port := match.LocalAddr().(*net.UDPAddr).Port
 
 	start := time.Now()
-	p := startRcap(t, dir, fmt.Sprintf("udp and dst port %d", port))
+	p := startRcap(t, dir, format, fmt.Sprintf("udp and dst port %d", port))
 
 	// Unmatched packets are sent first in each iteration so that all of them
 	// have been processed when the last matched packet is written.
@@ -280,10 +306,14 @@ func TestCapture(t *testing.T) {
 // TestStopWithoutPackets checks that SIGINT stops rcap while it is waiting for
 // packets.
 func TestStopWithoutPackets(t *testing.T) {
+	runFormats(t, testStopWithoutPackets)
+}
+
+func testStopWithoutPackets(t *testing.T, format string) {
 	dir := t.TempDir()
 	port := listenUDP(t).LocalAddr().(*net.UDPAddr).Port
 
-	p := startRcap(t, dir, fmt.Sprintf("udp and dst port %d", port))
+	p := startRcap(t, dir, format, fmt.Sprintf("udp and dst port %d", port))
 	p.stop(t)
 
 	checkOutput(t, outputFile(t, dir), []string{})
