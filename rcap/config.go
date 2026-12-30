@@ -57,9 +57,10 @@ type RcapConfig struct {
 	BpfRules string `toml:"bpfRules"`                      // BPF rules.
 
 	// Params for this program.
-	FileFmt       string         `toml:"fileFmt" validate:"filepath"`  // Path to PCAP files.
-	FileAppend    bool           `toml:"fileAppend"`                   // Append data if the file exists.
-	Timezone      string         `toml:"timezone" validate:"timezone"` // Timezone used for FileFmt.
+	FileFmt       string         `toml:"fileFmt" validate:"filepath"`               // Path to PCAP files.
+	FileAppend    bool           `toml:"fileAppend"`                                // Append data if the file exists.
+	OutputFormat  string         `toml:"outputFormat" validate:"oneof=pcap pcapng"` // Format of output files.
+	Timezone      string         `toml:"timezone" validate:"timezone"`              // Timezone used for FileFmt.
 	Location      *time.Location // Location data (i.e., Timezone)
 	Interval      int64          `toml:"interval" validate:"gte=0"`       // Rotation interval (in second).
 	Offset        int64          `toml:"offset" validate:"gte=0"`         // Deprecated: Rotation offset (in second).
@@ -85,6 +86,8 @@ func DefaultConfig() *Config {
 			Timezone:   "UTC",
 			Interval:   60,
 			Sampling:   1.0,
+
+			OutputFormat: OutputFormatPcap,
 		},
 	}
 }
@@ -167,6 +170,7 @@ func (c *Config) PrintToLog() {
 	log.Printf("  - bpfRules:	%v\n", r.BpfRules)
 	log.Printf("  - fileFmt:	%v\n", r.FileFmt)
 	log.Printf("  - fileAppend:	%v\n", r.FileAppend)
+	log.Printf("  - outputFormat:	%v\n", r.OutputFormat)
 	log.Printf("  - timezone:	%v (location: %v)\n", r.Timezone, r.Location)
 	log.Printf("  - interval:	%v\n", r.Interval)
 	log.Printf("  - offset:	%v\n", r.Offset)

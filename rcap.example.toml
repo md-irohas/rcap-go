@@ -26,8 +26,15 @@ fileFmt = "dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap"
 # If true, packets are appended to the file when the file exists (the default
 # since v0.2). Otherwise, another file with a suffix (e.g., some-file-1.pcap)
 # is created (the default in v0.1). Note that the snaplen and linktype
-# must be the same as the existing file.
+# must be the same as the existing file. If the format of the existing file is
+# different from outputFormat, another file with a suffix is used.
 fileAppend = true
+
+# Format of output files [default: "pcap", type: string, "pcap" or "pcapng"]
+# Set the extension of fileFmt to ".pcapng" when using "pcapng".
+# pcapng files record only the linktype, snaplen and timestamp resolution, not
+# the capture environment (e.g., interface name, BPF rules and OS).
+outputFormat = "pcap"
 
 # Timezone [default: "UTC", type: string]
 # An empty string (i.e., "") equals "UTC".

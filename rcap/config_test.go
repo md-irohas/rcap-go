@@ -91,6 +91,7 @@ func TestConfigDefaultValues(t *testing.T) {
 			BpfRules:      "",
 			FileFmt:       "dump/%Y%m%d/traffic-%Y%m%d%H%M00.pcap",
 			FileAppend:    true,
+			OutputFormat:  "pcap",
 			Timezone:      "UTC",
 			Location:      nil, // not set yet
 			Interval:      60,
