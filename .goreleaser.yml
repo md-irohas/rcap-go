@@ -52,4 +52,6 @@ changelog:
 release:
   prerelease: auto
   footer: |
+    The arm64 binary is experimental: it is cross-compiled and has not been tested.
+
     {{ if .PreviousTag }}**Full Changelog**: https://github.com/md-irohas/rcap-go/compare/{{ .PreviousTag }}...{{ .Tag }}{{ end }}

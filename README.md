@@ -1,6 +1,6 @@
 # rcap-go
 
-[![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml)
+[![Release](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml/badge.svg)](https://github.com/md-irohas/rcap-go/actions/workflows/release.yml)
 [![Test](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml/badge.svg)](https://github.com/md-irohas/rcap-go/actions/workflows/test.yml)
 
 `rcap` is a simple packet capture utility written in Go.
@@ -23,6 +23,7 @@ Existing tools such as tcpdump and tshark did not meet my needs, so I wrote `rca
 ### Compiled Binaries
 
 Compiled binaries for Linux (x86_64 and arm64) are available on the GitHub releases page.
+The arm64 binary is experimental: it is cross-compiled and has not been tested.
 
 See https://github.com/md-irohas/rcap-go/releases.
 
