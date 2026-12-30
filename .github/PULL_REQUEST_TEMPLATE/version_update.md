@@ -28,7 +28,7 @@ vX.Y.Z
     - [ ] Run `make tidy` for `go.mod` and `go.sum` if dependencies changed.
     - [ ] Record the changes in CHANGELOG.md.
 
-For a release, fast-forward `main` to `develop`.
+For a release, merge the pull request with a merge commit (do not squash or rebase).
 
 After merging, create and push the tag from the target branch.
 

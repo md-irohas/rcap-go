@@ -2,7 +2,7 @@
 
 ## v0.3
 
-### v0.3.0 / 2026-12-30
+### v0.3.0 / 2026-12-31
 
 - feat: support pcapng as an output format (`-F pcapng` or `outputFormat = "pcapng"`)
   - Note: in append mode, rcap now appends only to a file in the output format. Otherwise, it writes to another file with a suffix.
