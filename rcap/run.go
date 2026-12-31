@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/gopacket/gopacket"
-	"github.com/gopacket/gopacket/pcap"
 )
 
 const (
@@ -148,15 +147,13 @@ func (r *Runner) Run() error {
 		}
 
 		if pkterr != nil {
-			switch pkterr {
-			case pcap.NextErrorTimeoutExpired:
+			if errors.Is(pkterr, ErrReadTimeout) {
 				// Go to next loop.
 				// Do NOT log messages when it is timeouted.
 				continue
-			default:
-				// Return error (unexpected error).
-				return fmt.Errorf("failed to read packet: %w", pkterr)
 			}
+			// Return error (unexpected error).
+			return fmt.Errorf("failed to read packet: %w", pkterr)
 		}
 
 		if !r.doSampling() {

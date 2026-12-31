@@ -13,7 +13,6 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/gopacket/gopacket"
 	"github.com/gopacket/gopacket/layers"
-	"github.com/gopacket/gopacket/pcap"
 	"github.com/gopacket/gopacket/pcapgo"
 )
 
@@ -58,14 +57,14 @@ func writeFile(t *testing.T, filename string, outputFormat string) string {
 func countPackets(t *testing.T, filename string) int {
 	t.Helper()
 
-	handle, err := pcap.OpenOffline(filename)
+	handle, err := openOffline(filename)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer handle.Close()
+	defer func() { _ = handle.Close() }()
 
 	for n := 0; ; n++ {
-		_, _, err := handle.ReadPacketData()
+		_, _, err := handle.ReadPacket()
 		if errors.Is(err, io.EOF) {
 			return n
 		}

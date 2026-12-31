@@ -11,7 +11,7 @@ This README is for rcap-go developers.
 
 Use the same [Makefile](Makefile) locally and in the DevContainer.
 
-Building and testing require Go 1.26 or later, cgo, a C compiler and the libpcap development headers (`libpcap-dev` on Debian and Ubuntu).
+Building and testing on Linux (amd64 and arm64) require Go 1.26 or later and the libpcap runtime library (`libpcap0.8` on Debian and Ubuntu, `libpcap` on RHEL-family distributions); cgo, a C compiler, and libpcap development headers are not required. Other platforms use the cgo backend and also require a C compiler and libpcap development headers.
 To use the DevContainer, copy the example configuration and run "Dev Containers: Rebuild and Reopen in Container" in VS Code.
 
 ```sh

@@ -6,36 +6,32 @@ import (
 
 	"github.com/gopacket/gopacket"
 	"github.com/gopacket/gopacket/layers"
-	"github.com/gopacket/gopacket/pcap"
 )
 
 type Reader struct {
 	config     *Config
-	handle     *pcap.Handle
+	handle     pcapHandle
 	numPackets uint
 }
 
 func openAndSetUpReader(config *Config, _pcap string) (*Reader, error) {
 	c := &config.Rcap
 
-	var handle *pcap.Handle
+	var handle pcapHandle
 	var err error
 
 	if _pcap == "" {
-		handle, err = pcap.OpenLive(c.Device, int32(c.SnapLen), c.Promisc, time.Duration(c.ToMs)*time.Millisecond)
-		if err != nil {
-			return nil, err
-		}
+		handle, err = openLive(c.Device, int32(c.SnapLen), c.Promisc, time.Duration(c.ToMs)*time.Millisecond)
 	} else {
-		handle, err = pcap.OpenOffline(_pcap)
-		if err != nil {
-			return nil, err
-		}
+		handle, err = openOffline(_pcap)
+	}
+	if err != nil {
+		return nil, err
 	}
 
 	if c.BpfRules != "" {
-		err := handle.SetBPFFilter(c.BpfRules)
-		if err != nil {
+		if err := handle.SetBPFFilter(c.BpfRules); err != nil {
+			_ = handle.Close()
 			return nil, err
 		}
 	}
@@ -52,9 +48,8 @@ func openAndSetUpReader(config *Config, _pcap string) (*Reader, error) {
 	return reader, nil
 }
 
-// NewReader creates a new struct Reader. This function calls pcap.OpenLive and
-// applies SetBPFFilter method to the returned handle based on the given Config
-// struct.
+// NewReader creates a new struct Reader. It opens a live capture and applies
+// the configured BPF filter to the handle.
 func NewReader(config *Config) (*Reader, error) {
 	return openAndSetUpReader(config, "")
 }
@@ -77,7 +72,7 @@ func (r *Reader) ResetNumPackets() {
 // ReadPacket returns a packet data with the same format as
 // ZeroCopyReadPacketData.
 func (r *Reader) ReadPacket() ([]byte, gopacket.CaptureInfo, error) {
-	data, capinfo, pkterr := r.handle.ZeroCopyReadPacketData()
+	data, capinfo, pkterr := r.handle.ReadPacket()
 
 	if pkterr == nil {
 		r.numPackets++
@@ -88,8 +83,5 @@ func (r *Reader) ReadPacket() ([]byte, gopacket.CaptureInfo, error) {
 
 // Close closes the handle.
 func (r *Reader) Close() error {
-	// r.handle.Close does not return any error,
-	// but io.Closer interface requires a return value with error.
-	r.handle.Close()
-	return nil
+	return r.handle.Close()
 }

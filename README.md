@@ -26,18 +26,22 @@ Compiled binaries for Linux (x86_64 and arm64) are available on the GitHub relea
 
 See https://github.com/md-irohas/rcap-go/releases.
 
-The binaries require glibc 2.34 or later and `libpcap.so.0.8` (`libpcap0.8` on Debian and Ubuntu).
-They do not run as-is on RHEL-compatible distributions, which name the library `libpcap.so.1`.
-Build from source on those distributions. See [#12](https://github.com/md-irohas/rcap-go/issues/12).
+The Linux binaries load libpcap at runtime and do not link to a specific libpcap soname or require
+libpcap development headers. They probe `libpcap.so.1` (RHEL-family distributions), `libpcap.so.0.8`
+(Debian and Ubuntu), and `libpcap.so`, in that order. Install the libpcap runtime package
+(`libpcap` on RHEL-family distributions, `libpcap0.8` on Debian and Ubuntu).
 
 
 ### Manual Compilation
 
 #### Requirements
 
-* Go 1.26 or later with cgo enabled
-* A C compiler
-* libpcap development headers (`libpcap-dev` on Debian and Ubuntu)
+* Go 1.26 or later
+* libpcap runtime library (for running rcap and its tests)
+
+On Linux (amd64 and arm64), libpcap is loaded dynamically, so cgo, a C compiler, and libpcap
+development headers are not required. Other platforms use the cgo backend and also require a C
+compiler and libpcap development headers.
 
 
 #### Compilation
