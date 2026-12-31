@@ -3,6 +3,7 @@ module github.com/md-irohas/rcap-go
 go 1.26.0
 
 require (
+	github.com/ebitengine/purego v0.11.3
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/google/go-cmp v0.7.0
 	github.com/gopacket/gopacket v1.8.1

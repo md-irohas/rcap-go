@@ -8,7 +8,6 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gopacket/gopacket/layers"
-	"github.com/gopacket/gopacket/pcap"
 	"github.com/lestrrat-go/strftime"
 	"github.com/pelletier/go-toml/v2"
 )
@@ -93,13 +92,13 @@ func DefaultConfig() *Config {
 }
 
 func isValidDevice(name string) bool {
-	devices, err := pcap.FindAllDevs()
+	devices, err := findDeviceNames()
 	if err != nil {
 		panic(err)
 	}
 
 	for _, device := range devices {
-		if device.Name == name {
+		if device == name {
 			return true
 		}
 	}
@@ -108,18 +107,16 @@ func isValidDevice(name string) bool {
 }
 
 func isValidBpf(bpf string, device string, captureLength uint) bool {
-	h, err := pcap.OpenLive(device, int32(captureLength), false, pcap.BlockForever)
+	h, err := openLive(device, int32(captureLength), false, blockForever)
 	if err == nil {
-		defer h.Close()
+		defer func() { _ = h.Close() }()
 		return h.SetBPFFilter(bpf) == nil
 	}
 
 	// For test
 	linkType := layers.LinkTypeEthernet
 	log.Printf("The device linktype could not be detected. '%v' is used anyway.", linkType)
-	_, err = pcap.CompileBPFFilter(linkType, int(captureLength), bpf)
-
-	return err == nil
+	return compileBPFFilter(linkType, int(captureLength), bpf) == nil
 }
 
 func CheckDeviceAndBpf(device string, bpf string, captureLength uint) error {

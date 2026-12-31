@@ -5,14 +5,13 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/gopacket/gopacket/layers"
-	"github.com/gopacket/gopacket/pcap"
 )
 
 func makeReader(t *testing.T) *Reader {
 	var err error
 
 	reader := &Reader{}
-	reader.handle, err = pcap.OpenOffline("testdata/sample.pcap")
+	reader.handle, err = openOffline("testdata/sample.pcap")
 
 	if err != nil {
 		t.Fatalf("failed to make Reader for test: %v", err)

@@ -13,7 +13,7 @@ all:
 
 
 # install (download) modules for app.
-# NOTE: libpcap-dev must be installed (e.g. apt install libpcap-dev). It is pre-installed in the devcontainer.
+# NOTE: the libpcap runtime library must be installed to run rcap and its tests.
 .PHONY: install
 install:
 	go mod download
@@ -30,10 +30,10 @@ install-dev:
 
 
 # build app.
-# NOTE: libpcap-dev is required (cgo).
+# NOTE: Linux binaries load libpcap at runtime and do not require cgo.
 .PHONY: build
 build:
-	go build $(LDFLAGS) -o dist/rcap .
+	CGO_ENABLED=0 go build $(LDFLAGS) -o dist/rcap .
 
 
 # check formatter.
